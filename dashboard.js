@@ -14,7 +14,8 @@ const paths = {
   ok: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zm-13 0 3 3 5-6',
   left: 'M15 6l-6 6 6 6',
   right: 'M9 6l6 6-6 6',
-  close: 'M6 6l12 12M6 18 18 6'
+  close: 'M6 6l12 12M6 18 18 6',
+  copy: 'M8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3M9 3h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'
 }
 
 function icon(key) {
@@ -279,7 +280,15 @@ function showTicket(ticket) {
   }
   card.append(canvas, el('small', '', ticket.checkedIn ? 'Ingreso registrado' : 'Pendiente de ingreso'))
   const controls = el('div','actions')
-  controls.append(action('Imprimir', 'outline', () => window.print()))
+  const copy = action('Copiar código', 'outline', async () => {
+    try {
+      await navigator.clipboard.writeText(ticket.code)
+      copy.textContent = 'Código copiado'
+    } catch {
+      get('error').textContent = 'No se pudo copiar el código. Puedes seleccionarlo y copiarlo manualmente.'
+    }
+  }, 'copy')
+  controls.append(copy, action('Imprimir', 'outline', () => window.print()))
   if (!ticket.checkedIn) controls.append(action('Validar código', '', () => validate(ticket.code), 'scan'))
   popup('Entrada individual', card, controls)
 }
