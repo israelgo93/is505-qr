@@ -1,4 +1,5 @@
 import { loadWorkspace, saveWorkspace } from './store.js'
+import { checkInTicket } from './ticket.js'
 
 const get = id => document.getElementById(id)
 const paths = {
@@ -287,15 +288,16 @@ function validate(initial = '') {
     el('p', 'context', event().name), field('Código de entrada', 'code', 'text', initial)
   ], async values => {
     const draft = structuredClone(data)
-    const t = draft.tickets.find(item => item.code.toUpperCase() === values.code.toUpperCase())
-    if (!t || t.eventId !== current) {
+    const result = checkInTicket(draft.tickets, values.code, current)
+    if (result.error === 'not-found') {
       get('error').textContent = 'El código no corresponde a este evento.'
       return
     }
-    if (t.checkedIn) {
+    if (result.error === 'already-used') {
       get('error').textContent = 'Esta entrada ya se utilizó. Se rechazó el segundo ingreso.'
       return
     }
+    const t = draft.tickets.find(item => item.id === result.ticket.id)
     t.checkedIn = true
     await commit(draft)
     popup('Ingreso registrado', el('h4','',t.name), el('p', 'context', event().name + ' · ' + t.code),
